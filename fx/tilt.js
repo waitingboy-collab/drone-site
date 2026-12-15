@@ -7,6 +7,8 @@
    • Настройки: window.FX.tilt = { selector, ready, big }
        ready — клас, който показва, че „reveal“ анимацията е свършила (напр. "in");
                дотогава картата не се пипа, за да не се бие с появяването.
+               "animations" — чака CSS анимациите на картата да стигнат края
+               (за scroll-driven reveal); сайтът добавя animation:none при наклон.
    • При prefers-reduced-motion нищо не се движи. */
 (function(){
   'use strict';
@@ -19,7 +21,18 @@
   var BIG = cfg.big || 700;
   document.documentElement.classList.add('fx');
 
-  function ready(c){ return !cfg.ready || !c.classList.contains('reveal') || c.classList.contains(cfg.ready); }
+  function ready(c){
+    if (cfg.ready === 'animations') {
+      // CSS анимации на появата (вкл. scroll-driven): чакай да стигнат края си
+      if (!c.getAnimations) return true;
+      return c.getAnimations().every(function(a){
+        if (!a.animationName) return true;      // само CSS анимации — не и hover transition-ите
+        var t = a.effect && a.effect.getComputedTiming && a.effect.getComputedTiming();
+        return !t || t.progress === null || t.progress >= .999;
+      });
+    }
+    return !cfg.ready || !c.classList.contains('reveal') || c.classList.contains(cfg.ready);
+  }
 
   function set(c, rx, ry, gx, gy){
     c.style.setProperty('--rx', rx.toFixed(2) + 'deg');
