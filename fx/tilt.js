@@ -72,7 +72,13 @@
       if (cur && (!e.relatedTarget || !cur.contains(e.relatedTarget))) leave();
     });
     document.addEventListener('pointermove', function(e){
-      if (!cur) return;
+      if (!cur) {
+        // курсорът е бил върху картата още преди появата ѝ да свърши — включи я сега
+        if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+        var c = e.target.closest && e.target.closest(SELECTOR);
+        if (!c || !c.__fxTilt || !ready(c)) return;
+        cur = c; c.classList.add('tilting');
+      }
       ex = e.clientX; ey = e.clientY;
       if (raf) return;
       raf = requestAnimationFrame(function(){
