@@ -31,13 +31,20 @@
   }
 
   var io = null, vis = [];
-  function init(c){
-    if (c.__fxTilt) return;
-    c.__fxTilt = true;
-    c.classList.add('tilt');
+  function glare(c){
     var g = document.createElement('span');
     g.className = 'glare'; g.setAttribute('aria-hidden', 'true');
     c.appendChild(g);
+  }
+  function init(c){
+    if (c.__fxTilt) {
+      // съдържанието е презаписано (innerHTML) — върни отблясъка
+      if (!c.querySelector(':scope > .glare')) glare(c);
+      return;
+    }
+    c.__fxTilt = true;
+    c.classList.add('tilt');
+    glare(c);
     if (!fine) { c.classList.add('rolling'); io.observe(c); }
   }
   function scan(root){
