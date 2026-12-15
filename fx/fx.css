@@ -1,0 +1,66 @@
+/* ==========================================================================
+   WebGL вариант — общи стилове (фон, 3D карти, наклон, пауза)
+   Цветовете идват от променливите по-долу; всеки сайт ги задава в своя CSS.
+   ========================================================================== */
+:root{
+  --fx-ink:#1f1a17;               /* фон на бутоните */
+  --fx-on-ink:#fff;
+  --tilt-shadow:rgba(60,35,20,.28);
+  --tilt-edge:rgba(60,35,20,.07);
+  --tilt-glare:rgba(255,255,255,.42);
+  --fx-bottom:16px;               /* над долна лента/бутон, ако сайтът има */
+}
+
+#gl-bg{
+  position:fixed; inset:0;
+  width:100%; height:100vh; height:100lvh;
+  z-index:-1;
+  pointer-events:none;
+  display:block;
+}
+
+/* ===================== 3D КАРТИ (изпъкване) ===================== */
+html.fx body{overflow-x:clip}
+:where(html.fx .tilt){position:relative}   /* нулева специфичност: ако картата вече е позиционирана, нейното правило печели */
+html.fx .tilt{transform-style:preserve-3d;transition:opacity .7s ease,transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s ease}
+html.fx .tilt.tilting,
+html.fx .tilt.rolling[data-tilt-on]{
+  transform:perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--lift,0px)) scale(var(--sc,1));
+}
+html.fx .tilt.tilting{
+  --lift:-8px;--sc:1.015;z-index:2;
+  transition:opacity .7s ease,transform .2s cubic-bezier(.2,.7,.2,1),box-shadow .2s ease;
+  box-shadow:var(--sx,0px) calc(var(--sy,0px) + 28px) 50px -14px var(--tilt-shadow),0 2px 6px rgba(0,0,0,.05);
+}
+html.fx .tilt :is(h2,h3){transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+html.fx .tilt.tilting :is(h2,h3){transform:translateZ(30px)}
+html.fx .tilt .glare{
+  position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;opacity:0;transition:opacity .35s ease;
+  background:radial-gradient(circle at var(--gx,50%) var(--gy,0%),var(--tilt-glare),transparent 42%,var(--tilt-edge) 100%);
+}
+html.fx .tilt.tilting .glare{opacity:1}
+html.fx .tilt.rolling[data-tilt-on] .glare{opacity:.3}
+
+/* ===================== НАКЛОН НА ТЕЛЕФОНА ===================== */
+.tilt-ask{position:fixed;left:12px;bottom:calc(var(--fx-bottom) + env(safe-area-inset-bottom));z-index:80;display:flex;align-items:stretch;
+  background:var(--fx-ink);color:var(--fx-on-ink);border-radius:999px;box-shadow:0 10px 30px -8px rgba(0,0,0,.35);max-width:calc(100vw - 80px)}
+@media (prefers-reduced-motion:no-preference){ .tilt-ask{animation:fxAskIn .5s cubic-bezier(.2,.7,.2,1) both} }
+.tilt-ask button{font:600 14px/1.2 inherit;font-family:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}
+.tilt-ask .go{display:flex;align-items:center;gap:8px;padding:0 6px 0 16px;text-align:left}
+.tilt-ask .x{width:44px;font-size:20px;opacity:.7}
+.tilt-ask button:focus-visible{outline:2px solid currentColor;outline-offset:-4px;border-radius:999px}
+@keyframes fxAskIn{from{opacity:0;transform:translateY(12px)}}
+
+/* ===================== ПАУЗА НА ФОНА ===================== */
+.fx-pause{
+  position:fixed;right:12px;bottom:calc(var(--fx-bottom) + env(safe-area-inset-bottom));z-index:79;
+  width:40px;height:40px;display:grid;place-items:center;padding:0;border:0;border-radius:999px;cursor:pointer;
+  background:color-mix(in srgb,var(--fx-ink) 78%,transparent);color:var(--fx-on-ink);
+  box-shadow:0 6px 18px -6px rgba(0,0,0,.35);opacity:.72;transition:opacity .2s ease;
+}
+.fx-pause:hover,.fx-pause:focus-visible{opacity:1}
+.fx-pause:focus-visible{outline:2px solid var(--fx-ink);outline-offset:3px}
+.fx-pause .i-play,.fx-pause.is-paused .i-pause{display:none}
+.fx-pause.is-paused .i-play{display:inline}
+.fx-pause[hidden]{display:none}
+@media print{ #gl-bg,.fx-pause,.tilt-ask{display:none!important} }
